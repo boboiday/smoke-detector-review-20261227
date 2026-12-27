@@ -1,11 +1,28 @@
-import os
+#!/usr/bin/env python3
+"""Write the smoke detector's restaurant review to /output/entry.txt."""
 
-ENTRY = "One star. Starter: smoke. Main: charcoal chicken. Dessert: me screaming while he Googled 'can you eat chicken that's pink and also black?'"
+from pathlib import Path
 
-# Beep once, briefly: a detector's review must fit one breath before the window opens.
-if not (1 <= len(ENTRY) <= 180) or "\n" in ENTRY:
-    raise SystemExit("Alarm clipped: this review squealed past its one-line limit.")
+REVIEW = (
+    "★☆☆☆☆ Front-row seat for the garlic bread's cremation. "
+    "I raised concerns; chef stood on a chair, "
+    "swatted me with a dish towel, then pulled my battery."
+)
 
-os.makedirs("/output", exist_ok=True)
-with open("/output/entry.txt", "w", encoding="utf-8") as f:
-    f.write(ENTRY)
+OUT_DIR = Path("/output")
+OUT_FILE = OUT_DIR / "entry.txt"
+CHAR_CEILING = 180
+
+
+def main() -> None:
+    if len(REVIEW) > CHAR_CEILING:
+        raise SystemExit(
+            f"Alarm: the review smolders at {len(REVIEW)} characters, "
+            f"past the {CHAR_CEILING}-character limit."
+        )
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    OUT_FILE.write_bytes((REVIEW + "\n").encode("utf-8"))
+
+
+if __name__ == "__main__":
+    main()
